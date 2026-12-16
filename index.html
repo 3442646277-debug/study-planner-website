@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习规划台 · 本地优先的备考学习工作台</title>
+<meta name="description" content="学习规划台是一款本地优先的备考学习工作台：时间计划表自动生成今日任务，支持正计时与番茄钟、学习统计、日记复盘、生活与习惯记录。提供 Windows 与 Android 下载。">
+<meta name="keywords" content="学习规划台,学习计划,考研规划,考编备考,时间管理,番茄钟,学习统计,本地优先">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:title" content="学习规划台 · 把每一天的学习安排明白">
+<meta property="og:description" content="时间计划表、今日任务、专注计时、学习统计、日记复盘与生活记录，一个本地优先的备考工作台。">
+<meta property="og:image" content="screen-today.webp">
+<style>
+:root{
+  --green:#3F6353;
+  --green-d:#2f4c3f;
+  --green-l:#e7efe9;
+  --green-ll:#f1f6f2;
+  --amber:#C08A3E;
+  --amber-l:#f6ecd9;
+  --ink:#26302b;
+  --ink2:#5c6862;
+  --ink3:#8b958f;
+  --line:#e2e6de;
+  --bg:#f5f4ee;
+  --card:#fffdf8;
+  --card2:#faf8f1;
+  --white:#fff;
+  --shadow:0 1px 3px rgba(50,60,50,.06),0 14px 40px rgba(50,60,50,.08);
+  --shadow-lg:0 30px 80px rgba(35,54,45,.18);
+  --r:22px;
+  --max:1160px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.7;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.32;
+  background-image:radial-gradient(rgba(63,99,83,.16) .7px,transparent .7px);
+  background-size:18px 18px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.45),transparent 55%);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.45),transparent 55%);
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+h1,h2,h3,.serif{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif}
+.wrap{width:min(calc(100% - 40px),var(--max));margin:0 auto;position:relative;z-index:1}
+
+/* ===== 顶栏 ===== */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(245,244,238,.9);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(63,99,83,.1);
+}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:70px;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px;letter-spacing:.02em}
+.brand img{width:38px;height:38px;border-radius:11px;box-shadow:0 4px 12px rgba(47,76,63,.16)}
+.brand small{display:block;font-family:inherit;font-size:9px;color:var(--ink3);letter-spacing:.18em;font-weight:500;line-height:1.2}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{font-size:14px;color:var(--ink2);font-weight:500;position:relative;padding:6px 0}
+.nav-links a:hover{color:var(--green)}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--green);transform:scaleX(0);transition:.2s;border-radius:2px}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  background:var(--green);color:#fff;border-radius:999px;padding:10px 20px;
+  font-size:13.5px;font-weight:600;box-shadow:0 8px 20px rgba(63,99,83,.22);
+  transition:transform .2s,background .2s;white-space:nowrap;
+}
+.nav-cta:hover{background:var(--green-d);transform:translateY(-1px)}
+
+/* ===== 首屏 ===== */
+.hero{padding:70px 0 76px;position:relative;overflow:hidden}
+.hero::before{
+  content:"";position:absolute;width:560px;height:560px;border-radius:50%;
+  background:radial-gradient(circle,rgba(192,138,62,.17),rgba(192,138,62,0) 68%);
+  right:-160px;top:-110px;z-index:0;
+}
+.hero::after{
+  content:"";position:absolute;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(63,99,83,.14),rgba(63,99,83,0) 68%);
+  left:-230px;bottom:-210px;z-index:0;
+}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:56px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;background:var(--green-ll);
+  border:1px solid rgba(63,99,83,.16);border-radius:999px;padding:7px 14px;
+  color:var(--green);font-size:12.5px;font-weight:600;letter-spacing:.03em;margin-bottom:24px;
+}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(192,138,62,.14)}
+.hero h1{font-size:clamp(38px,5.3vw,64px);line-height:1.2;letter-spacing:-.015em;font-weight:900;margin-bottom:22px}
+.hero h1 em{font-style:normal;color:var(--green);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:9px;background:rgba(192,138,62,.26);z-index:-1;border-radius:4px;transform:rotate(-1deg)}
+.hero-lead{font-size:17px;color:var(--ink2);line-height:1.85;max-width:530px;margin-bottom:30px}
+.hero-lead b{color:var(--ink);font-weight:600}
+.hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:34px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;
+  padding:14px 24px;font-size:15px;font-weight:600;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s,color .2s;
+}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 12px 26px rgba(63,99,83,.24)}
+.btn-primary:hover{background:var(--green-d);transform:translateY(-2px);box-shadow:0 16px 30px rgba(47,76,63,.28)}
+.btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(50,60,50,.04)}
+.btn-ghost:hover{border-color:var(--green);color:var(--green);transform:translateY(-1px)}
+.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed;transform:none!important;box-shadow:none}
+.trust-row{display:flex;flex-wrap:wrap;gap:10px 22px;color:var(--ink2);font-size:13px}
+.trust-row div{display:flex;align-items:center;gap:7px}
+.trust-row svg{width:16px;height:16px;color:var(--green);flex:none}
+
+/* 手机展示 */
+.hero-visual{position:relative;display:flex;justify-content:center;align-items:center;min-height:620px}
+.phone{
+  position:relative;z-index:3;width:min(328px,78vw);background:#232d28;border-radius:44px;
+  padding:10px;box-shadow:var(--shadow-lg),inset 0 0 0 1px rgba(255,255,255,.08);
+  transform:rotate(1.2deg);transition:transform .5s ease;
+}
+.hero-visual:hover .phone{transform:rotate(0deg) translateY(-3px)}
+.phone-screen{border-radius:35px;overflow:hidden;background:var(--bg);aspect-ratio:430/900}
+.phone-screen img{width:100%;height:100%;object-fit:cover;object-position:top}
+.phone-notch{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:82px;height:20px;background:#232d28;border-radius:999px;z-index:5}
+.float-card{
+  position:absolute;z-index:4;background:rgba(255,253,248,.95);backdrop-filter:blur(10px);
+  border:1px solid rgba(63,99,83,.12);border-radius:16px;padding:12px 15px;
+  box-shadow:0 14px 36px rgba(40,55,47,.14);display:flex;align-items:center;gap:10px;
+  animation:float 5.5s ease-in-out infinite;
+}
+.float-card .fc-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--green-l);color:var(--green);flex:none}
+.float-card .fc-ico svg{width:18px;height:18px}
+.float-card b{display:block;font-size:13px;line-height:1.25}
+.float-card small{display:block;font-size:11px;color:var(--ink3);line-height:1.35;margin-top:2px}
+.fc-1{top:7%;left:-10px;animation-delay:.2s}
+.fc-2{bottom:14%;right:-24px;animation-delay:1.4s}
+.fc-3{top:43%;right:-44px;animation-delay:2.4s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hero-blob{position:absolute;width:390px;height:390px;border-radius:48% 52% 55% 45%/48% 44% 56% 52%;background:var(--green-l);z-index:1;opacity:.78;transform:rotate(-8deg)}
+.hero-ring{position:absolute;width:120px;height:120px;border:1.5px dashed rgba(63,99,83,.28);border-radius:50%;z-index:0;left:7%;bottom:10%}
+.hero-ring::after{content:"";position:absolute;width:12px;height:12px;background:var(--amber);border-radius:50%;top:6px;left:20px;box-shadow:0 0 0 6px rgba(192,138,62,.14)}
+
+/* ===== 通用区块 ===== */
+section{padding:84px 0;position:relative}
+.sec-head{text-align:center;max-width:720px;margin:0 auto 48px}
+.sec-kicker{font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--amber);text-transform:uppercase;margin-bottom:12px}
+.sec-head h2{font-size:clamp(28px,3.8vw,42px);line-height:1.3;font-weight:900;letter-spacing:-.01em;margin-bottom:14px}
+.sec-head p{color:var(--ink2);font-size:15.5px;line-height:1.8}
+
+/* 流程条 */
+.flow-band{margin-top:-18px;padding:0 0 30px}
+.flow-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:24px 26px;display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:12px;align-items:center;
+}
+.flow-step{display:flex;align-items:center;gap:12px;min-width:0;position:relative}
+.flow-step .num{width:38px;height:38px;border-radius:12px;background:var(--green-l);color:var(--green);font-weight:700;display:grid;place-items:center;flex:none;font-size:14px}
+.flow-step b{display:block;font-size:14.5px;line-height:1.4}
+.flow-step small{display:block;font-size:11.5px;color:var(--ink3);line-height:1.45;margin-top:2px}
+.flow-arrow{color:#c8cfc7;display:flex;align-items:center;justify-content:flex-end}
+
+/* 功能卡 */
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.f-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;
+  box-shadow:0 6px 24px rgba(50,60,50,.045);transition:transform .25s,box-shadow .25s,border-color .25s;
+  position:relative;overflow:hidden;
+}
+.f-card::after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;right:-70px;top:-70px;background:var(--green-ll);opacity:.7;transition:transform .4s}
+.f-card:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(45,65,55,.1);border-color:rgba(63,99,83,.28)}
+.f-card:hover::after{transform:scale(1.2)}
+.f-ico{width:46px;height:46px;border-radius:14px;background:var(--green-l);color:var(--green);display:grid;place-items:center;margin-bottom:18px;position:relative;z-index:1}
+.f-ico svg{width:23px;height:23px}
+.f-card.warm .f-ico{background:var(--amber-l);color:var(--amber)}
+.f-card h3{font-size:19px;margin-bottom:9px;font-weight:800;position:relative;z-index:1}
+.f-card p{font-size:13.5px;color:var(--ink2);line-height:1.8;position:relative;z-index:1}
+.f-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;position:relative;z-index:1}
+.f-tags span{font-size:11px;color:var(--green);background:var(--green-ll);border-radius:999px;padding:3px 9px;font-weight:500}
+.f-card.warm .f-tags span{color:#8a6024;background:var(--amber-l)}
+
+/* 截图区 */
+.shots-section{background:linear-gradient(180deg,rgba(231,239,233,.5),rgba(245,244,238,0) 40%)}
+.shots-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;align-items:start}
+.shot-card{text-align:center}
+.shot-phone{background:#232d28;border-radius:30px;padding:7px;box-shadow:0 20px 50px rgba(40,55,47,.18);transition:transform .35s}
+.shot-card:hover .shot-phone{transform:translateY(-6px)}
+.shot-screen{border-radius:24px;overflow:hidden;background:var(--bg);aspect-ratio:430/900}
+.shot-screen img{width:100%;height:100%;object-fit:cover;object-position:top}
+.shot-card h3{font-size:15px;margin:20px 0 5px;font-weight:800}
+.shot-card p{font-size:12.5px;color:var(--ink2);line-height:1.65;padding:0 4px}
+
+/* 细节带 */
+.detail-band{background:var(--ink);color:#f2f5f1;border-radius:32px;padding:48px 44px;position:relative;overflow:hidden}
+.detail-band::before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(192,138,62,.22),transparent 70%);right:-80px;top:-100px}
+.detail-band::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(231,239,233,.12),transparent 70%);left:-70px;bottom:-120px}
+.detail-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:38px;align-items:center;position:relative;z-index:1}
+.detail-grid h2{font-size:clamp(26px,3.2vw,38px);line-height:1.35;font-weight:900;margin-bottom:12px}
+.detail-grid .lead{color:#b9c7bf;font-size:14.5px;line-height:1.8;margin-bottom:22px}
+.detail-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.d-item{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:15px 16px}
+.d-item b{display:block;font-size:13px;color:#fff;margin-bottom:4px}
+.d-item small{display:block;font-size:11.5px;color:#aebdb5;line-height:1.55}
+.token-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.token{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-size:11.5px;color:#dce5df;background:rgba(255,255,255,.04)}
+
+/* ===== 下载区 ===== */
+.download-section{background:linear-gradient(180deg,rgba(231,239,233,.55),rgba(245,244,238,0) 55%)}
+.ver-pill{
+  display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:6px 14px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--ink2);
+}
+.ver-pill b{color:var(--green);font-weight:700}
+.dl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dl-card{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 26px;
+  box-shadow:0 8px 28px rgba(50,60,50,.06);display:flex;flex-direction:column;position:relative;
+  transition:transform .25s,box-shadow .25s,border-color .25s;
+}
+.dl-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(45,65,55,.1);border-color:rgba(63,99,83,.28)}
+.dl-card.featured{border-color:rgba(63,99,83,.38);box-shadow:0 14px 36px rgba(47,76,63,.12)}
+.dl-badge{
+  position:absolute;right:20px;top:20px;font-size:11px;font-weight:600;color:var(--green);
+  background:var(--green-ll);border:1px solid rgba(63,99,83,.14);border-radius:999px;padding:3px 10px;
+}
+.dl-card.warm .dl-badge{color:#8a6024;background:var(--amber-l);border-color:rgba(192,138,62,.2)}
+.dl-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.dl-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--green-l);color:var(--green);flex:none}
+.dl-card.warm .dl-ico{background:var(--amber-l);color:var(--amber)}
+.dl-ico svg{width:24px;height:24px}
+.dl-head h3{font-size:19px;font-weight:800;line-height:1.3}
+.dl-head small{display:block;font-size:11.5px;color:var(--ink3);font-weight:500;margin-top:2px}
+.dl-desc{font-size:13.5px;color:var(--ink2);line-height:1.8;margin-bottom:18px;min-height:72px}
+.dl-meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--ink3);margin-bottom:20px;padding-top:14px;border-top:1px dashed var(--line)}
+.dl-meta span{display:inline-flex;align-items:center;gap:5px}
+.dl-meta b{color:var(--ink2);font-weight:600}
+.dl-card .btn{width:100%;margin-top:auto}
+.dl-tip{
+  margin:20px auto 0;max-width:880px;text-align:center;font-size:12.5px;color:var(--ink3);line-height:1.8;
+}
+.buy-box{
+  margin-top:40px;background:var(--card);border:1px solid var(--line);border-radius:26px;
+  padding:30px 30px;display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:center;
+  box-shadow:var(--shadow);
+}
+.buy-box h3{font-size:21px;font-weight:800;margin-bottom:8px}
+.buy-box > div > p{font-size:13px;color:var(--ink2);line-height:1.8;margin-bottom:16px}
+.buy-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.buy-step{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;color:var(--ink2);line-height:1.65}
+.buy-step i{
+  width:22px;height:22px;flex:none;border-radius:50%;background:var(--green);color:#fff;
+  font-style:normal;font-weight:700;font-size:11.5px;display:grid;place-items:center;margin-top:1px;
+}
+.buy-side{background:var(--green-ll);border:1px solid rgba(63,99,83,.14);border-radius:18px;padding:20px}
+.buy-side b{display:block;font-size:14.5px;margin-bottom:5px}
+.buy-side p{font-size:12.5px;color:var(--ink2);line-height:1.75}
+.buy-side .btn{width:100%;margin-top:14px;padding:12px 18px;font-size:14px}
+.contact-line{margin-top:10px;font-size:12.5px;color:var(--ink2);text-align:center;min-height:1px}
+.contact-line b{color:var(--green);font-weight:700}
+.buy-side .btn[hidden]{display:none}
+
+/* ===== FAQ ===== */
+.faq-wrap{max-width:860px;margin:0 auto;display:grid;gap:12px}
+.faq-item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 22px;box-shadow:0 4px 16px rgba(50,60,50,.035)}
+.faq-item summary{
+  list-style:none;cursor:pointer;padding:18px 28px 18px 0;font-size:15px;font-weight:600;
+  position:relative;line-height:1.6;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{
+  content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);
+  font-family:Georgia,serif;font-size:22px;color:var(--green);font-weight:400;line-height:1;
+}
+.faq-item[open] summary::after{content:"–"}
+.faq-item p{font-size:13.5px;color:var(--ink2);line-height:1.85;padding:0 0 18px;border-top:1px dashed var(--line);padding-top:14px}
+.faq-item p b{color:var(--ink);font-weight:600}
+
+/* 页脚 */
+footer{padding:36px 0 42px;color:var(--ink3);font-size:12px}
+.footer-in{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:24px}
+.footer-brand{display:flex;align-items:center;gap:8px}
+.footer-brand img{width:22px;height:22px;border-radius:6px}
+.footer-note{text-align:right;line-height:1.7}
+.footer-links{display:flex;gap:16px;flex-wrap:wrap}
+.footer-links a:hover{color:var(--green)}
+.footer-links a[hidden]{display:none}
+
+/* 提示条 */
+.toast{
+  position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);z-index:120;
+  background:var(--ink);color:#fff;border-radius:12px;padding:11px 18px;font-size:13px;
+  box-shadow:0 16px 40px rgba(20,30,25,.28);opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 滚动出现 */
+.reveal{opacity:1;transform:none}
+
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero{padding:48px 0 60px}
+  .hero-visual{min-height:auto}
+  .fc-1{left:0}.fc-2{right:-6px}.fc-3{display:none}
+  .feature-grid{grid-template-columns:1fr 1fr}
+  .shots-grid{grid-template-columns:1fr 1fr;gap:30px 22px}
+  .detail-grid,.buy-box{grid-template-columns:1fr;gap:28px}
+  .flow-card{grid-template-columns:1fr 1fr}
+  .flow-arrow{display:none}
+  .dl-grid{grid-template-columns:1fr}
+  .dl-desc{min-height:0}
+}
+@media (max-width:640px){
+  .wrap{width:min(calc(100% - 28px),var(--max))}
+  .nav-in{height:62px}
+  .brand{font-size:16px}.brand small{display:none}
+  .nav-links{display:none}
+  .nav-cta{padding:9px 15px;font-size:12.5px}
+  section{padding:58px 0}
+  .hero h1{font-size:37px}
+  .hero-lead{font-size:15px}
+  .phone{width:min(292px,82vw)}
+  .float-card{padding:9px 11px;gap:8px;border-radius:13px}
+  .float-card b{font-size:11.5px}.float-card small{font-size:10px}
+  .fc-1{top:3%;left:-2px}.fc-2{bottom:9%;right:-2px}
+  .flow-card{grid-template-columns:1fr;padding:18px;gap:14px}
+  .feature-grid{grid-template-columns:1fr}
+  .f-card{padding:22px}
+  .shots-grid{grid-template-columns:1fr 1fr;gap:26px 12px}
+  .shot-phone{border-radius:22px;padding:5px}
+  .shot-screen{border-radius:18px}
+  .shot-card h3{font-size:13.5px;margin-top:14px}
+  .shot-card p{font-size:11px;line-height:1.55}
+  .detail-band{padding:32px 22px;border-radius:24px}
+  .detail-list{grid-template-columns:1fr}
+  .dl-card{padding:22px 20px;border-radius:20px}
+  .buy-box{padding:22px 20px;border-radius:22px}
+  .buy-steps{grid-template-columns:1fr}
+  .faq-item{padding:0 16px}
+  .faq-item summary{font-size:14px}
+  .footer-in{flex-direction:column;align-items:flex-start}
+  .footer-note{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="学习规划台首页">
+      <img src="icon.png" alt="学习规划台图标" width="38" height="38">
+      <span>学习规划台<small>STUDY · PLANNER</small></span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#features"><span>核心功能</span></a>
+      <a href="#screens"><span>真实界面</span></a>
+      <a href="#download"><span>下载</span></a>
+      <a href="#faq"><span>常见问题</span></a>
+    </nav>
+    <a class="nav-cta" href="#download"><span>立即下载</span><span>↓</span></a>
+  </div>
+</header>
+
+<!-- ===== 首屏 ===== -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="dot"></span><span>本地优先 · 考研 / 考编 / 期末备考</span></div>
+      <h1>把每一天的学习，<br>安排得<em>明明白白</em>。</h1>
+      <p class="hero-lead">
+        不是又一个只会计时的 App，而是一套从<b>时间计划表</b>、<b>今日任务</b>、<b>专注记录</b>到<b>学习统计与复盘</b>的完整备考工作台。把计划排好，剩下的只管开始。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg><span>下载安装包</span></a>
+        <a class="btn btn-ghost" href="#features"><span>看看有哪些功能</span><span>↓</span></a>
+      </div>
+      <div class="trust-row">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg><span>Windows + Android</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg><span>数据保存在本机</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg><span>支持导出 / 导入备份</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-blob"></div>
+      <div class="hero-ring"></div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <img src="screen-today.webp" alt="学习规划台今日页面截图：倒计时、专注计时与今日计划" width="645" height="1350" fetchpriority="high">
+        </div>
+      </div>
+      <div class="float-card fc-1">
+        <div class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div><b>正计时 / 番茄钟</b><small>关闭页面也连续计时</small></div>
+      </div>
+      <div class="float-card fc-2">
+        <div class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5m0 14h16"/><path d="M8 15l3-4 3 2 4-6"/></svg></div>
+        <div><b>学习趋势一眼看清</b><small>每日学时 · 科目占比 · 热力图</small></div>
+      </div>
+      <div class="float-card fc-3">
+        <div class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div><b>本地数据</b><small>自己的进度自己掌握</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 流程条 ===== -->
+<div class="flow-band">
+  <div class="wrap">
+    <div class="flow-card">
+      <div class="flow-step">
+        <div class="num">01</div>
+        <div><b>排好时间表</b><small>每个时段学什么、学多久</small></div>
+      </div>
+      <div class="flow-arrow"><span>→</span></div>
+      <div class="flow-step">
+        <div class="num">02</div>
+        <div><b>自动生成任务</b><small>今日任务跟着计划走</small></div>
+      </div>
+      <div class="flow-arrow"><span>→</span></div>
+      <div class="flow-step">
+        <div class="num">03</div>
+        <div><b>专注并记录</b><small>正计时或番茄，关联任务</small></div>
+      </div>
+      <div class="flow-arrow"><span>→</span></div>
+      <div class="flow-step">
+        <div class="num">04</div>
+        <div><b>统计与复盘</b><small>看数据，写日记，调整下一周</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 核心功能 ===== -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">CORE FEATURES</div>
+      <h2>不是计时器，<br>是一整套备考工作台</h2>
+      <p>从「今天要做什么」到「这段时间到底学得怎么样」，把最常用的备考动作放进一个安静、顺手的本地软件里。</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h3M8 17h6"/></svg></div>
+        <h3>时间表，自动变成今日任务</h3>
+        <p>设定每日时间计划表，填好「科目 + 内容 + 时长」，系统自动生成当天任务。所有日期共用一套计划，改一次就同步，不用每天重复排。</p>
+        <div class="f-tags"><span>时段模板</span><span>自动生成</span><span>随时修改</span></div>
+      </article>
+
+      <article class="f-card warm">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.8"/><path d="M9 2h6"/></svg></div>
+        <h3>正计时 + 番茄钟，专注有迹可循</h3>
+        <p>按实际学习时长开始计时，也可以切到 25 分钟番茄模式；支持关联今日任务，结束自动生成专注记录。关闭页面也会连续计时，不怕中途切出去。</p>
+        <div class="f-tags"><span>正计时</span><span>番茄钟</span><span>关联任务</span></div>
+      </article>
+
+      <article class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V5m0 15h17"/><path d="M8 15l3-4 3 2 4-6"/><circle cx="18" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+        <h3>学习数据，看得见才有底</h3>
+        <p>当日、近 7 天、近 30 天或全部时间，都能看累计学时、日均时长、任务完成率、每日学时柱状图、科目占比环形图和近 15 周学习热力。</p>
+        <div class="f-tags"><span>每日学时</span><span>科目占比</span><span>学习热力</span></div>
+      </article>
+
+      <article class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M8 9h8M8 13h6M8 17h4"/></svg></div>
+        <h3>日记 + 周复盘，不白学一天</h3>
+        <p>每天记录进展和卡点，支持加粗、标红、高亮、下划线，重要日记可标重点。月历查看每天学了多久，周回顾把本周做得好的和没完成的原因写下来。</p>
+        <div class="f-tags"><span>富文本日记</span><span>月历</span><span>周回顾</span></div>
+      </article>
+
+      <article class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3c3 3 4.5 5.7 4.5 8.5A4.5 4.5 0 0112 16a4.5 4.5 0 01-4.5-4.5C7.5 8.7 9 6 12 3z"/><path d="M5 20h14"/></svg></div>
+        <h3>学习之外，也照顾生活节奏</h3>
+        <p>饮水快捷记录与目标、运动时长和热量估算、饮食记录与餐盘参考、体重和 BMI 变化，还有习惯打卡。生活统计页把这些趋势集中展示，备考也要好好生活。</p>
+        <div class="f-tags"><span>饮水</span><span>运动</span><span>饮食</span><span>体重</span><span>习惯</span></div>
+      </article>
+
+      <article class="f-card warm">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3a9 9 0 100 18c1.4 0 2.1-.8 2.1-1.8 0-.7-.4-1.2-.4-1.9 0-.9.7-1.6 1.7-1.6H17a4 4 0 004-4c0-4.8-4-8.7-9-8.7z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></svg></div>
+        <h3>外观自定义，久看也不累</h3>
+        <p>暖纸米白、清爽冷白、护眼浅米、夜间深色四种模式；松绿、海盐蓝、芋泥紫、珊瑚橙等六种主色，界面大小支持 75%–125% 调节，手机、平板、电脑都顺手。</p>
+        <div class="f-tags"><span>4 种模式</span><span>6 种主色</span><span>界面缩放</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 真实界面 ===== -->
+<section class="shots-section" id="screens">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">REAL SCREENS</div>
+      <h2>真实界面，不藏功能</h2>
+      <p>下面都是软件里的实际页面。安静的暖纸色、清楚的层次，打开就知道今天该做什么。</p>
+    </div>
+
+    <div class="shots-grid">
+      <article class="shot-card">
+        <div class="shot-phone"><div class="shot-screen"><img src="screen-today.webp" alt="今日页：考试倒计时、专注计时、今日计划" width="645" height="1350"></div></div>
+        <h3>今日：所有重点，一屏掌握</h3>
+        <p>考试倒计时、计划学习、已学时长、今日完成度，还有正在进行的专注计时。</p>
+      </article>
+      <article class="shot-card">
+        <div class="shot-phone"><div class="shot-screen"><img src="screen-plan.webp" alt="时间计划表：按时段填写科目、内容和时长" width="645" height="1350"></div></div>
+        <h3>计划：排一次，天天照着走</h3>
+        <p>每个时段填好科目、内容和时长，休息时段也能标记；改一次，后续安排跟着更新。</p>
+      </article>
+      <article class="shot-card">
+        <div class="shot-phone"><div class="shot-screen"><img src="screen-stats.webp" alt="学习统计：累计学时、每日学时和科目占比" width="645" height="1350"></div></div>
+        <h3>统计：进步有数据支撑</h3>
+        <p>累计学时、有记录天数、任务完成率、每日学时、科目占比与学习热力图。</p>
+      </article>
+      <article class="shot-card">
+        <div class="shot-phone"><div class="shot-screen"><img src="screen-life.webp" alt="生活记录：习惯打卡、饮水和运动" width="645" height="1350"></div></div>
+        <h3>生活：备考也要照顾好自己</h3>
+        <p>习惯打卡连续天数、饮水目标、运动时长、饮食与体重记录集中在一个页面。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 数据与细节 ===== -->
+<section>
+  <div class="wrap">
+    <div class="detail-band">
+      <div class="detail-grid">
+        <div>
+          <div class="sec-kicker" style="color:#d4b279">LOCAL FIRST</div>
+          <h2>你的学习数据，<br>留在你自己的电脑和手机里。</h2>
+          <p class="lead">不强制注册云账号，核心数据保存在本机。支持导出备份、导入恢复，也支持导入旧版助手数据；换设备或重装前，记得导出 JSON 备份即可。</p>
+          <div class="token-row">
+            <span class="token">本地数据文件夹</span>
+            <span class="token">JSON 导出 / 导入</span>
+            <span class="token">旧版数据迁移</span>
+            <span class="token">离线核心功能</span>
+            <span class="token">应用内检查更新</span>
+          </div>
+        </div>
+        <div class="detail-list">
+          <div class="d-item"><b>Windows 电脑</b><small>适合大屏刷题、整理笔记、看统计和做周复盘。</small></div>
+          <div class="d-item"><b>Android 手机 / 平板</b><small>随身记录，支持 arm64 与 armv7 安装包。</small></div>
+          <div class="d-item"><b>首次设置向导</b><small>目标 → 日期 → 标签 → 时间表，4 步进入状态。</small></div>
+          <div class="d-item"><b>按设备激活</b><small>一机一码，激活后核心功能可离线使用。</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 下载 ===== -->
+<section class="download-section" id="download">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">DOWNLOAD</div>
+      <h2>下载学习规划台</h2>
+      <p>选择你的设备，下载对应的安装包。安装包来自本项目的 Gitee 发行版，建议收藏本页，发新版后回来更新即可。</p>
+      <div class="ver-pill"><span>当前版本</span><b>v<span data-bind="version">1.4.4</span></b><span>·</span><span>更新于 <span data-bind="updated">2026-12-16</span></span></div>
+    </div>
+
+    <div class="dl-grid">
+      <article class="dl-card featured">
+        <div class="dl-badge">电脑端</div>
+        <div class="dl-head">
+          <div class="dl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+          <div><h3>Windows 电脑版</h3><small>安装包 · .exe</small></div>
+        </div>
+        <p class="dl-desc">适合 Windows 10 / 11（64 位）。大屏刷题、整理笔记、看统计和做周复盘都更舒服；双击安装，按提示完成即可。</p>
+        <div class="dl-meta">
+          <span><b>版本</b> v<span data-bind="version">1.4.4</span></span>
+          <span><b>大小</b> <span data-bind="windowsSize">约 3.3 MB</span></span>
+          <span><b>系统</b> Windows 10/11 64 位</span>
+        </div>
+        <a class="btn btn-primary" data-download="windows" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg><span>下载 Windows 安装包</span></a>
+      </article>
+
+      <article class="dl-card">
+        <div class="dl-badge">推荐</div>
+        <div class="dl-head">
+          <div class="dl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></div>
+          <div><h3>Android 手机 / 平板</h3><small>推荐 · arm64 · .apk</small></div>
+        </div>
+        <p class="dl-desc">适合绝大多数近几年的安卓手机和平板。随身记录任务、开计时、做复盘；下载后按系统提示允许“安装未知应用”即可安装。</p>
+        <div class="dl-meta">
+          <span><b>版本</b> v<span data-bind="version">1.4.4</span></span>
+          <span><b>大小</b> <span data-bind="androidArm64Size">约 5.7 MB</span></span>
+          <span><b>架构</b> arm64</span>
+        </div>
+        <a class="btn btn-primary" data-download="androidArm64" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg><span>下载 Android 安装包</span></a>
+      </article>
+
+      <article class="dl-card warm">
+        <div class="dl-badge">老设备</div>
+        <div class="dl-head">
+          <div class="dl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div>
+          <div><h3>Android 老设备版</h3><small>32 位 · armv7 · .apk</small></div>
+        </div>
+        <p class="dl-desc">适合较早期的 32 位安卓设备。如果不确定自己的设备架构，先装上面的 arm64 版本；打不开或提示架构不兼容时再用这个版本。</p>
+        <div class="dl-meta">
+          <span><b>版本</b> v<span data-bind="version">1.4.4</span></span>
+          <span><b>大小</b> <span data-bind="androidArmv7Size">约 4.3 MB</span></span>
+          <span><b>架构</b> armv7 / 32 位</span>
+        </div>
+        <a class="btn btn-ghost" data-download="androidArmv7" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg><span>下载 armv7 安装包</span></a>
+      </article>
+    </div>
+
+    <p class="dl-tip">安装提示：Android 安装时如遇系统安全提醒，属于正常现象，选择“继续安装”即可；Windows 若提示“未知发布者”，可点“更多信息 → 仍要运行”。目前暂未适配 iOS、macOS 和原生鸿蒙 NEXT。</p>
+
+    <div class="buy-box">
+      <div>
+        <h3>安装后怎么激活？</h3>
+        <p>软件按设备激活，一机一码。激活后核心功能可离线使用，学习数据保存在本机。</p>
+        <div class="buy-steps">
+          <div class="buy-step"><i>1</i><span>下载并安装对应你设备的安装包</span></div>
+          <div class="buy-step"><i>2</i><span>打开软件，按页面提示复制本机设备码</span></div>
+          <div class="buy-step"><i>3</i><span>把设备码发给卖家，购买对应设备的激活码</span></div>
+          <div class="buy-step"><i>4</i><span>回到软件输入激活码，验证通过即可使用</span></div>
+        </div>
+      </div>
+      <div class="buy-side">
+        <b>需要激活码 / 使用帮助？</b>
+        <p id="buyHint">请联系分享这个页面给你的卖家，把设备码发给对方即可获取对应设备的激活码。</p>
+        <a class="btn btn-primary" id="buyBtn" href="#" target="_blank" rel="noopener" hidden><span>前往购买 / 获取激活码</span><span>→</span></a>
+        <div class="contact-line" id="contactLine" hidden>联系方式：<b id="contactText"></b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 常见问题 ===== -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">FAQ</div>
+      <h2>下载前，你可能想知道</h2>
+      <p>下面这些都是目前的真实情况，没有隐藏条件。</p>
+    </div>
+    <div class="faq-wrap">
+      <details class="faq-item" open>
+        <summary>支持哪些设备？</summary>
+        <p>目前支持 <b>Windows 10 / 11（64 位）</b>和 <b>Android</b>（arm64 与 armv7 两种安装包）。iOS、macOS、原生鸿蒙 NEXT 暂未适配，后续如果上线会在官网更新。</p>
+      </details>
+      <details class="faq-item">
+        <summary>支持 Windows 和手机自动同步数据吗？</summary>
+        <p><b>目前没有自动云同步。</b>Windows 和 Android 的数据各自保存在本机；换设备时，在旧设备「设置」里导出 JSON 备份，再到新设备导入即可。注意：导出的是学习数据，不是激活码，新设备需要单独购买对应设备的激活码。</p>
+      </details>
+      <details class="faq-item">
+        <summary>没有账号，学习数据存在哪里？</summary>
+        <p>数据默认保存在你本机（Windows 为应用数据文件夹，Android 为应用数据目录），核心功能不强制联网；只有激活、检查更新时才需要网络。卸载软件前请先导出备份，避免数据丢失。</p>
+      </details>
+      <details class="faq-item">
+        <summary>激活码怎么用？一台设备能装几个？</summary>
+        <p>目前是<b>一机一码</b>：一台设备对应一个激活码。安装后打开软件，页面会显示本机设备码；把设备码发给卖家购买激活码，再填回软件完成激活。</p>
+      </details>
+      <details class="faq-item">
+        <summary>为什么 Windows 或 Android 会提示“未知发布者”？</summary>
+        <p>目前暂未购买 Windows 代码签名证书，Windows SmartScreen 可能提示“未知发布者”，可点击“更多信息 → 仍要运行”。Android 安装包未上应用商店，系统会提示允许“安装未知应用”。请只从本官网或 Gitee 发行版下载。</p>
+      </details>
+      <details class="faq-item">
+        <summary>有广告吗？有老师端或家长端吗？</summary>
+        <p>没有广告，也没有多人协作、老师端或家长端。它是一个给自己用的单机学习工具。</p>
+      </details>
+      <details class="faq-item">
+        <summary>发新版本后，需要重新下载吗？旧数据会丢吗？</summary>
+        <p>新版本可以在本页重新下载安装包覆盖安装，安装前建议先在旧版本里导出一次 JSON 备份。应用内也支持“检查更新”。覆盖安装不会主动清除本机学习数据，但养成备份习惯更稳妥。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 页脚 ===== -->
+<footer>
+  <div class="wrap footer-in">
+    <div class="footer-brand">
+      <img src="icon.png" alt="学习规划台" width="22" height="22">
+      <span>学习规划台 · 本地优先的备考工作台</span>
+    </div>
+    <div class="footer-links">
+      <a href="#features"><span>核心功能</span></a>
+      <a href="#download"><span>下载</span></a>
+      <a href="#faq"><span>常见问题</span></a>
+      <a id="repoLink" href="#" target="_blank" rel="noopener" hidden><span>Gitee 仓库</span></a>
+    </div>
+    <div class="footer-note">当前版本 v<span data-bind="version">1.4.4</span> · 页面截图使用演示数据，实际界面以当前版本为准。</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var cfg = window.SITE_CONFIG || {};
+
+  /* ===== 读取 config.js 展示版本与下载链接 ===== */
+  function text(sel, val){ document.querySelectorAll(sel).forEach(function(el){ el.textContent = val; }); }
+  if(cfg.version){ text('[data-bind="version"]', cfg.version); }
+  if(cfg.updated){ text('[data-bind="updated"]', cfg.updated); }
+  if(cfg.windowsSize){ text('[data-bind="windowsSize"]', cfg.windowsSize); }
+  if(cfg.androidArm64Size){ text('[data-bind="androidArm64Size"]', cfg.androidArm64Size); }
+  if(cfg.androidArmv7Size){ text('[data-bind="androidArmv7Size"]', cfg.androidArmv7Size); }
+
+  var toastTimer;
+  function toast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  var urlMap = {
+    windows: cfg.windowsUrl,
+    androidArm64: cfg.androidArm64Url,
+    androidArmv7: cfg.androidArmv7Url
+  };
+  document.querySelectorAll('[data-download]').forEach(function(a){
+    var key = a.getAttribute('data-download');
+    var url = (urlMap[key] || '').trim();
+    if(url){
+      a.href = url;
+      a.removeAttribute('aria-disabled');
+      a.setAttribute('rel','noopener');
+    }else{
+      a.setAttribute('aria-disabled','true');
+      a.removeAttribute('href');
+    }
+    a.addEventListener('click', function(e){
+      if(!url){
+        e.preventDefault();
+        toast('下载链接待配置：请在 config.js 中填写地址');
+      }
+    });
+  });
+
+  /* 购买链接 / 联系方式 / 仓库链接 */
+  var buyUrl = (cfg.buyUrl || '').trim();
+  if(buyUrl){
+    var buyBtn = document.getElementById('buyBtn');
+    buyBtn.href = buyUrl;
+    buyBtn.hidden = false;
+    var hint = document.getElementById('buyHint');
+    if(hint) hint.textContent = '点击下方按钮前往购买页面；下单时把软件里显示的设备码发给卖家，获取对应设备的激活码。';
+  }
+  var contact = (cfg.contact || '').trim();
+  if(contact){
+    document.getElementById('contactText').textContent = contact;
+    document.getElementById('contactLine').hidden = false;
+  }
+  var repoUrl = (cfg.repoUrl || '').trim();
+  if(repoUrl){
+    var repoLink = document.getElementById('repoLink');
+    repoLink.href = repoUrl;
+    repoLink.hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
