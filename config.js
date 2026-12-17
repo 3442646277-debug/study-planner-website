@@ -11,19 +11,19 @@
 window.SITE_CONFIG = {
 
   /* 当前版本号与更新日期（只用于页面展示） */
-  version: "1.4.4",
-  updated: "2026-12-16",
+  version: "1.4.5",
+  updated: "2026-12-17",
 
   /* ① Windows 电脑版安装包下载链接（.exe） */
-  windowsUrl: "https://gitee.com/deng-yangmei/study-planning-portal/releases/download/1.44/%E5%AD%A6%E4%B9%A0%E8%A7%84%E5%88%92%E5%8F%B0-1.4.4-Windows.exe",
+  windowsUrl: "https://gitee.com/deng-yangmei/study-planning-portal/releases/download/1.45/%E5%AD%A6%E4%B9%A0%E8%A7%84%E5%88%92%E5%8F%B0-1.4.5-Windows.exe",
   windowsSize: "约 3.3 MB",
 
   /* ② Android 手机 / 平板（推荐）：arm64 安装包下载链接（.apk） */
-  androidArm64Url: "https://gitee.com/deng-yangmei/study-planning-portal/releases/download/1.44/%E5%AD%A6%E4%B9%A0%E8%A7%84%E5%88%92%E5%8F%B0-1.4.4-%E6%AD%A3%E5%BC%8F%E7%AD%BE%E5%90%8D-arm64.apk",
+  androidArm64Url: "https://gitee.com/deng-yangmei/study-planning-portal/releases/download/1.45/%E5%AD%A6%E4%B9%A0%E8%A7%84%E5%88%92%E5%8F%B0-1.4.5-%E6%AD%A3%E5%BC%8F%E7%AD%BE%E5%90%8D-arm64.apk",
   androidArm64Size: "约 5.7 MB",
 
   /* ③ Android 老设备（32 位）：armv7 安装包下载链接（.apk） */
-  androidArmv7Url: "https://gitee.com/deng-yangmei/study-planning-portal/releases/download/1.44/%E5%AD%A6%E4%B9%A0%E8%A7%84%E5%88%92%E5%8F%B0-1.4.4-%E6%AD%A3%E5%BC%8F%E7%AD%BE%E5%90%8D-armv7.apk",
+  androidArmv7Url: "https://gitee.com/deng-yangmei/study-planning-portal/releases/download/1.45/%E5%AD%A6%E4%B9%A0%E8%A7%84%E5%88%92%E5%8F%B0-1.4.5-%E6%AD%A3%E5%BC%8F%E7%AD%BE%E5%90%8D-armv7.apk",
   androidArmv7Size: "约 4.3 MB",
 
   /* ④ 购买 / 获取激活码的链接（微店、闲鱼、微信文章等任意网址）
@@ -31,9 +31,9 @@ window.SITE_CONFIG = {
   buyUrl: "",
 
   /* ⑤ 联系方式（例如微信号，会显示在购买说明里；留空则不显示） */
-  contact: "",
+  contact: "小红书：学习规划台",
 
   /* ⑥ Gitee 仓库地址（会显示在页脚） */
   repoUrl: "https://gitee.com/deng-yangmei/learning-plan-platform-website"
 };
-//（注：内容由AI生成）
+//
